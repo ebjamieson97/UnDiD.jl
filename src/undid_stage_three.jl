@@ -6,7 +6,8 @@ function undid_stage_three(dir_path::AbstractString;
                            verbose::Bool = true,
                            seed::Number = rand(1:1000000),
                            weighting::Union{Nothing, AbstractString} = nothing,
-                           save_diff_data::Bool = false)
+                           save_diff_data::Bool = false,
+                           use_pre_controls::Bool = false)
 
     # Set nperm to be a positive integer
     nperm = Int(round(nperm))
@@ -68,14 +69,29 @@ function undid_stage_three(dir_path::AbstractString;
         results = calculate_agg_att(combined_diff_data, agg, weighting,
                                     "common_adoption", covariates)
         results = randomization_inference_v2_undid(combined_diff_data, nperm, results,
-                                                   agg, verbose, seed, weighting)
+                                                   agg, verbose, seed, weighting, use_pre_controls)
     elseif staggered_adoption
         combined_diff_data.t = [gt[2] for gt in combined_diff_data.gt]
-        diff_matrix_no_RI = combined_diff_data[combined_diff_data.RI .== 0,:]
+        if use_pre_controls
+            treated_states = unique(select(combined_diff_data[combined_diff_data.treat .== 1,:], :silo_name, :gvar))
+            treatment_times = treated_states.gvar
+            treated_states = treated_states.silo_name
+            ri_diff_df = combined_diff_data[combined_diff_data.RI .== 1,:]
+            diff_matrix_no_RI = combined_diff_data[combined_diff_data.RI .== 0,:]
+            for (t,s) in zip(treatment_times, treated_states)
+                ri_diff_df[ri_diff_df.silo_name .== s .&& ri_diff_df.t .< t, "treat"] .= 0
+            end
+            diff_matrix_no_RI = vcat(diff_matrix_no_RI, ri_diff_df[ri_diff_df.treat .== 0,:])
+            ri_diff_df = ri_diff_df[ri_diff_df.treat .== -1,:]
+        else 
+            diff_matrix_no_RI = combined_diff_data[combined_diff_data.RI .== 0,:]
+            ri_diff_df = combined_diff_data[combined_diff_data.RI .== 1,:]
+        end 
         results = calculate_agg_att(diff_matrix_no_RI, agg, weighting,
                                     "staggered_adoption")
-        results =  randomization_inference_v2_undid(combined_diff_data, nperm, results,
-                                                    agg, verbose, seed, weighting)
+        results =  randomization_inference_v2_undid(vcat(diff_matrix_no_RI, ri_diff_df),
+                                                    nperm, results, agg, verbose, seed,
+                                                    weighting, use_pre_controls)
     end 
 
     return results 
@@ -265,7 +281,8 @@ function randomization_inference_v2_undid(diff_df::DataFrame,
                                           agg::AbstractString, 
                                           verbose::Bool, 
                                           seed::Number,
-                                          weighting::AbstractString)
+                                          weighting::AbstractString,
+                                          use_pre_controls::Bool)
 
     # PART ONE: CREATE RANDOMIZED TREATMENT COLUMNS
     # Catch common_treatment_time
@@ -314,7 +331,16 @@ function randomization_inference_v2_undid(diff_df::DataFrame,
                 if trt_time == assigned_tt[state]
                     new_treat[row_idx] = 1
                 else 
-                new_treat[row_idx] = -1
+                    if use_pre_controls
+                        t = diff_df[row_idx, :t]
+                        if t < assigned_tt[state]
+                            new_treat[row_idx] = 0
+                        else
+                            new_treat[row_idx] = -1
+                        end 
+                    else
+                        new_treat[row_idx] = -1
+                    end
                 end
             else
             new_treat[row_idx] = 0

@@ -53,7 +53,7 @@ function create_diff_df(csv::AbstractString,
                         freq::AbstractString;
                         covariates = false,   
                         freq_multiplier = false, 
-                        weights = "att",
+                        weights = "both",
                         filename = "empty_diff_df.csv", 
                         filepath = tempdir())
 
@@ -113,7 +113,8 @@ function create_diff_df(csv::AbstractString,
 
     # Setup for staggered adoption
     if length(unique(df.treatment_time)) > 2
-        
+        staggered_adoption = true
+        common_adoption = false
         # Set up the skeleton of the full empty_diff_df
         header = ["silo_name", "gvar", "treat", "diff_times", "gt"]
         column_types = [Any, String, Int, Tuple, Tuple]
@@ -151,7 +152,8 @@ function create_diff_df(csv::AbstractString,
 
     # For common treatment time
     elseif length(unique(df.treatment_time)) <= 2
-
+        staggered_adoption = false
+        common_adoption = true
         # Set up the skeleton of the full empty_diff_df
         header = ["silo_name", "treat", "common_treatment_time", "start_time", "end_time"]
         column_types = [Any, Int, String, Date, Date]
@@ -174,6 +176,7 @@ function create_diff_df(csv::AbstractString,
 
     weights = lowercase(weights)
     if in(weights, ["none", "diff", "att", "both", "standard"])
+        # May want to add something here to flag att weights for a common adoption setting
         diff_df.weights = fill(weights, nrow(diff_df))
         if weights == "standard"
             @warn "\"standard\" is a deprecated weighting option!"
