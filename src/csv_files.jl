@@ -46,7 +46,10 @@ function read_csv(path)
     columns = String.(strip.(cells[1, :]))
     named = findall(!isempty, columns)
     allunique(columns[named]) || error("The file $path has several columns with the same name.")
-    return DataFrame([String.(strip.(cells[2:end, j])) for j in named], columns[named])
+    table = DataFrame([String.(strip.(cells[2:end, j])) for j in named], columns[named])
+
+    # Spreadsheet programs can add empty rows
+    return filter(row -> any(!isempty, row), table)
 end
 
 function to_numbers(column, name)
@@ -89,12 +92,26 @@ function files_in(folder, prefix)
     return [joinpath(folder, name) for name in sort(readdir(folder)) if startswith(name, prefix) && endswith(name, ".csv")]
 end
 
+function check_repeated_silos(tables, paths)
+
+    # A silo in more than one of the files that are combined, such as a file and a second download of it, is an error
+    files = Dict{String, String}()
+    for (table, path) in zip(tables, paths), silo in unique(table.silo_name)
+        haskey(files, silo) && error("The silo $silo is in more than one CSV file: $(files[silo]), $(basename(path)). Keep only one of them " *
+                                     "in the folder.")
+        files[silo] = basename(path)
+    end
+end
+
 function combine_diff_data(folder)
 
     # All filled diff_df files in a folder as one table, or nothing if there are none. Files for common adoption, which earlier
     # versions of the packages wrote, are left out.
-    tables = [read_diff_df(path) for path in files_in(folder, "filled_diff_df_")]
-    filter!(table -> !("common_treatment_time" in names(table)), tables)
+    paths = files_in(folder, "filled_diff_df_")
+    tables = [read_diff_df(path) for path in paths]
+    staggered = [!("common_treatment_time" in names(table)) for table in tables]
+    tables = tables[staggered]
+    check_repeated_silos(tables, paths[staggered])
     return isempty(tables) ? nothing : reduce((a, b) -> vcat(a, b; cols = :union), tables)
 end
 
@@ -103,7 +120,12 @@ function combine_trends_data(folder, covariates)
     # All trends data files in a folder as one table, or nothing if there are none
     paths = files_in(folder, "trends_data_")
     isempty(paths) && return nothing
-    trends = coalesce.(reduce((a, b) -> vcat(a, b; cols = :union), read_csv.(paths)), "NA")
+    tables = read_csv.(paths)
+    for (table, path) in zip(tables, paths)
+        "silo_name" in names(table) || error("$path has no column silo_name.")
+    end
+    check_repeated_silos(tables, paths)
+    trends = coalesce.(reduce((a, b) -> vcat(a, b; cols = :union), tables), "NA")
     absent = setdiff(["silo_name", "treatment_time", "time", "mean_outcome", "covariates", "date_format", "freq", "n"], names(trends))
     isempty(absent) || error("The trends data CSV files in $folder have no column $(join(absent, ", ")).")
     date_format = check_date_format(trends.date_format[1], "date_format")

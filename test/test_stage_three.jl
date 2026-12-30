@@ -142,6 +142,26 @@ end
     @test fit(; omit = ["71", "58", "64", "57"]).specs.adoption == "common"
 end
 
+@testset "Unknown names in only and omit" begin
+    @test gives_warning(() -> undid_stage_three(STAGGERED; nperm = 1, omit = [72, 73]), "names in 'omit' are not silos in the data: 72")
+    @test coef(fit(; omit = [72, 73])) == coef(fit(; omit = 73))
+end
+
+@testset "A second copy of a file, and empty rows" begin
+    for kind in ("filled_diff_df", "trends_data")
+        folder = mktempdir()
+        foreach(file -> cp(joinpath(STAGGERED, file), joinpath(folder, file)), readdir(STAGGERED))
+        cp(joinpath(STAGGERED, "$(kind)_71.csv"), joinpath(folder, "$(kind)_71 (1).csv"))
+        @test gives_error(() -> undid_stage_three(folder), "The silo 71 is in more than one CSV file: $(kind)_71 (1).csv, $(kind)_71.csv")
+    end
+    folder = mktempdir()
+    for file in readdir(STAGGERED)
+        text = read(joinpath(STAGGERED, file), String)
+        write(joinpath(folder, file), text, repeat(",", count(==(','), first(eachline(IOBuffer(text))))), "\n")
+    end
+    @test coef(fit(folder)) == coef(fit())
+end
+
 @testset "`region` needs only the trends data" begin
     folder = mktempdir()
     foreach(file -> cp(joinpath(STAGGERED, file), joinpath(folder, file)), filter(startswith("trends_data_"), readdir(STAGGERED)))

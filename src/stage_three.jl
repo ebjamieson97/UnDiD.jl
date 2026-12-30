@@ -101,6 +101,8 @@ function undid_stage_three(dir_path::AbstractString; agg::AbstractString = "coho
     treated_silos = isnothing(diff_df) ? String[] : diff_df.silo_name[diff_df.treat .== 1]
     isnothing(trends) || (treated_silos = [treated_silos; trends.silo_name[trends.first_treated .> 0]])
     treated_silos = unique(treated_silos)
+    silos = unique([isnothing(diff_df) ? String[] : diff_df.silo_name; isnothing(trends) ? String[] : trends.silo_name])
+    only, omit = match_silos(only, "only", silos), match_silos(omit, "omit", silos)
     diff_df, trends = select_silos(diff_df, only, omit), select_silos(trends, only, omit)
     if (isnothing(diff_df) || nrow(diff_df) == 0) && (isnothing(trends) || nrow(trends) == 0)
         error("No data remaining after applying 'only' and 'omit'. Check that the silo names match those in the data.")
@@ -225,12 +227,22 @@ end
 # Section 3: Checks of the CSV files                                                      #
 ###########################################################################################
 
+function match_silos(names, argument, silos)
+
+    # The names in `only` or `omit` as text, with a warning about names that are not in the data
+    isnothing(names) && return nothing
+    names = label.(as_vector(names))
+    unknown = setdiff(names, silos)
+    isempty(unknown) || @warn "The following names in '$argument' are not silos in the data: $(join(unknown, ", "))"
+    return names
+end
+
 function select_silos(table, only, omit)
 
     # The rows of the silos in `only` and not in `omit`
     isnothing(table) && return nothing
-    isnothing(only) || (table = table[in(label.(as_vector(only))).(table.silo_name), :])
-    isnothing(omit) || (table = table[.!in(label.(as_vector(omit))).(table.silo_name), :])
+    isnothing(only) || (table = table[in(only).(table.silo_name), :])
+    isnothing(omit) || (table = table[.!in(omit).(table.silo_name), :])
     return table
 end
 
