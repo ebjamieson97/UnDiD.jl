@@ -240,6 +240,12 @@ plot(result; plot_type = "event", event_window = (-5, 5))
 
 ![Event study plot](figures/event.png)
 
+## Use of AI
+
+Claude Opus 5.6 (Anthropic) carried out the substantial update for version 1.0.0, which is largely a translation of earlier updates to
+[undidR](https://github.com/ebjamieson97/undidR) and [DiDInt.jl](https://github.com/ebjamieson97/DiDInt.jl). The author has reviewed the
+code.
+
 ## References
 
 - Karim, S., Webb, M. D., Austin, N., & Strumpf, E. (2026). [Difference-in-Differences with Unpoolable
