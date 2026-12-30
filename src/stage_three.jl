@@ -124,6 +124,13 @@ function undid_stage_three(dir_path::AbstractString; agg::AbstractString = "coho
         end
     end
 
+    check_same_periods(trends)
+    if use_trends
+        warn_missing_files(diff_df, trends, "filled_diff_df", "trends_data")
+    else
+        warn_missing_files(trends, diff_df, "trends_data", "filled_diff_df")
+    end
+
     # Policies, and the weights that can be used
     by_policy = is_policy_agg(agg)
     policies = parse_policies(treated_policies, treated_silos, by_policy)
@@ -180,7 +187,7 @@ function undid_stage_three(dir_path::AbstractString; agg::AbstractString = "coho
 
     first_date, last_date = isnothing(trends) ? (diff_df.start_time[1], diff_df.end_time[1]) : format_dates(extrema(trends.time), date_format)
     specs = (agg = agg, adoption = adoption, implementation = implementation, weights = weights,
-             covariates = covariates ? String.(split(source.covariates[1], ";")) : String[], notyet = notyet, hc = hc, period = source.freq[1],
+             covariates = covariates ? used_covariates(source) : String[], notyet = notyet, hc = hc, period = source.freq[1],
              start_date = first_date, end_date = last_date, nperm = results.nperm, seed = seed, combine_policies = !isnothing(pool),
              policy_weighting = policy_weighting, date_format = date_format)
     return build_result(results, specs, prepared, use_trends ? nothing : diff_df, trends)
@@ -263,6 +270,47 @@ function check_trends(trends, covariates, folder)
     if !issubset(skipmissing(trends.treatment_date), trends.time)
         error("No period in the trends data CSV files starts at the treatment time. The silos need to run stage two with a current version.")
     end
+end
+
+function check_same_periods(trends)
+
+    # Were the files of all silos made with the same empty_diff_df.csv? They then have the same length of a period, and the same periods
+    # between the first and the last one that they share. (Files from undidR 3 are not compared.)
+    (isnothing(trends) || !("implementation" in names(trends))) && return nothing
+    trends = trends[trends.implementation .!= "NA", :]
+    silos = unique(trends.silo_name)
+    isempty(silos) && return nothing
+    periods = map(silos) do silo
+        rows = trends[trends.silo_name .== silo, :]
+        (rows.freq[1], sort(unique(rows.time)))
+    end
+    usual_freq, usual = argmax(own -> count(==(own), periods), periods)
+    function differs((freq, own))
+        shared(time) = max(first(own), first(usual)) <= time <= min(last(own), last(usual))
+        return freq != usual_freq || filter(shared, own) != filter(shared, usual)
+    end
+    different = silos[differs.(periods)]
+    if !isempty(different)
+        error("The files of the following silos were made with another empty_diff_df.csv than those of the other silos, as they have other " *
+              "periods: $(join(different, ", ")). All silos need to run undid_stage_two() with the same empty_diff_df.csv.")
+    end
+end
+
+function warn_missing_files(table, used, name, used_name)
+
+    # Silos that have only one of the two kinds of files, and not the one that is used
+    isnothing(table) && return nothing
+    absent = setdiff(table.silo_name, used.silo_name)
+    if !isempty(absent)
+        @warn "The following silos have a $name CSV file but no $used_name CSV file in the folder, so they are left out: $(join(absent, ", "))"
+    end
+end
+
+function used_covariates(source)
+
+    # The covariates, from a silo that ran stage two with covariates
+    listed = filter(!in(("none", "NA", "")), source.covariates)
+    return isempty(listed) ? String[] : String.(split(listed[1], ";"))
 end
 
 function available_weights(weights, diff_df)

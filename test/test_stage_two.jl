@@ -89,6 +89,15 @@ end
     @test gives_warning(() -> stage_two(folder, with_column("x2", 2 .* PANEL.x1)), "Collinear covariates were dropped")
 end
 
+@testset "Text columns as CSV.jl reads them" begin
+    folder = new_folder()
+    file = joinpath(folder, "silo.csv")
+    CSV.write(file, with_column("date", string.("1/1/", PANEL.year)))
+    data = CSV.read(file, DataFrame)
+    options = (time = "date", silo_date_format = "mm/dd/yyyy")
+    @test isequal(quiet(() -> stage_two(folder, data; options...)), quiet(() -> stage_two(folder)))
+end
+
 @testset "Errors" begin
     folder = new_folder()
     text = with_column("text", string.(PANEL.year))

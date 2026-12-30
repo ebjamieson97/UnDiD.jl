@@ -7,6 +7,7 @@
 const SHARED_COLUMNS = ["silo_name", "treat", "start_time", "end_time", "weights", "diff_estimate", "diff_var", "diff_estimate_covariates",
                         "diff_var_covariates", "covariates", "date_format", "freq", "n", "n_t", "anonymize_size"]
 const STAGGERED_COLUMNS = ["gvar", "diff_times", "gt", "RI"]
+const TRENDS_COLUMNS = ["silo_name", "treatment_time", "time", "mean_outcome", "covariates", "date_format", "freq", "n"]
 
 # How missing values are written
 const MISSING_TEXT = ("NA", "missing", "NaN", "")
@@ -38,8 +39,14 @@ function read_csv(path)
 
     # Read a CSV file with every value as text
     isfile(path) || error("The file $path could not be found.")
+    text = String(chopprefix(read(path, String), "\ufeff"))
+    isvalid(text) || error("The file $path is not saved as UTF-8, so its accents cannot be read. In Excel, save it as \"CSV UTF-8\".")
+    header = first(split(text, "\n"; limit = 2))
+    if occursin(";", header) && !occursin(",", header)
+        error("The file $path has semicolons between the values instead of commas. Save it as a CSV file with commas.")
+    end
     cells = try
-        readdlm(IOBuffer(chopprefix(read(path, String), "\ufeff")), ',', String)
+        readdlm(IOBuffer(text), ',', String)
     catch
         error("The file $path could not be read.")
     end
@@ -122,12 +129,11 @@ function combine_trends_data(folder, covariates)
     isempty(paths) && return nothing
     tables = read_csv.(paths)
     for (table, path) in zip(tables, paths)
-        "silo_name" in names(table) || error("$path has no column silo_name.")
+        absent = setdiff(TRENDS_COLUMNS, names(table))
+        isempty(absent) || error("$path is not a trends data CSV file: it has no column $(join(absent, ", ")).")
     end
     check_repeated_silos(tables, paths)
     trends = coalesce.(reduce((a, b) -> vcat(a, b; cols = :union), tables), "NA")
-    absent = setdiff(["silo_name", "treatment_time", "time", "mean_outcome", "covariates", "date_format", "freq", "n"], names(trends))
-    isempty(absent) || error("The trends data CSV files in $folder have no column $(join(absent, ", ")).")
     date_format = check_date_format(trends.date_format[1], "date_format")
     trends.time_label = trends.time
     trends.time = parse_dates(trends.time, date_format)

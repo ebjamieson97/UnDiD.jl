@@ -38,7 +38,7 @@ check_date_format(date_format, name) = check_option(date_format, name, DATE_FORM
 function parse_date(text, date_format)
 
     # One date. Months and years stand for their first day.
-    found = match(DATE_PATTERNS[date_format], strip(text))
+    found = match(DATE_PATTERNS[date_format], String(strip(text)))
     if !isnothing(found)
         part(name) = name in keys(found) ? found[name] : "1"
         month = date_format == "ddmonyyyy" ? something(findfirst(==(lowercase(found["month"])), MONTHS), 0) : parse(Int, part("month"))

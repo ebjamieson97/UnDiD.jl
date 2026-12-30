@@ -162,6 +162,42 @@ end
     @test coef(fit(folder)) == coef(fit())
 end
 
+function copy_files(leave_out...)
+    folder = mktempdir()
+    foreach(file -> cp(joinpath(STAGGERED, file), joinpath(folder, file)), setdiff(readdir(STAGGERED), leave_out))
+    return folder
+end
+
+@testset "Files that do not belong together" begin
+    folder = copy_files("filled_diff_df_58.csv")
+    @test gives_warning(() -> undid_stage_three(folder; nperm = 1),
+                        "a trends_data CSV file but no filled_diff_df CSV file in the folder, so they are left out: 58")
+    @test coef(fit(folder)) == coef(fit(; omit = 58))
+    @test gives_warning(() -> undid_stage_three(copy_files("trends_data_58.csv"); implementation = "region", nperm = 1),
+                        "no trends_data CSV file in the folder, so they are left out: 58")
+
+    # A silo whose files have other periods. Fewer years at the start are not a problem.
+    folder = copy_files()
+    path = joinpath(folder, "trends_data_58.csv")
+    trends = read_text(path)
+    CSV.write(path, trends[parse.(Int, trends.time) .> 1990, :])
+    @test isnothing(run_quietly(() -> undid_stage_three(folder; nperm = 1)).error)
+    trends = trends[isodd.(parse.(Int, trends.time)), :]
+    trends.freq .= "2 years"
+    CSV.write(path, trends)
+    @test gives_error(() -> undid_stage_three(folder), "as they have other periods: 58.")
+    @test isnothing(run_quietly(() -> undid_stage_three(folder; nperm = 1, omit = 58)).error)
+
+    write(joinpath(folder, "trends_data_summary.csv"), "name,mean\na,1\n")
+    @test gives_error(() -> undid_stage_three(folder), "trends_data_summary.csv is not a trends data CSV file: it has no column silo_name")
+
+    # The covariates are those of a silo that used them
+    folder = copy_files()
+    path = joinpath(folder, "trends_data_23.csv")
+    write(path, replace(read(path, String), "asian;black;male" => "none"))
+    @test fit(folder; covariates = true).specs.covariates == ["asian", "black", "male"]
+end
+
 @testset "`region` needs only the trends data" begin
     folder = mktempdir()
     foreach(file -> cp(joinpath(STAGGERED, file), joinpath(folder, file)), filter(startswith("trends_data_"), readdir(STAGGERED)))

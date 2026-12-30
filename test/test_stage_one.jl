@@ -33,7 +33,8 @@ end
     init(silos, times; options...) = create_init_csv(silos, "2000", "2004", times; filepath = path, options...)
     for (silos, times, message) in ((["a", "b", "c"], ["2002", "control"], "must have the same"), (["a"], ["2002"], "at least two silos"),
                                     (["a", "a"], ["2002", "control"], "more than once"), (["a", "b"], ["2002", "2003"], "control"),
-                                    (["a", "b"], ["control", "control"], "date"), (["a", "b"], ["2002m1", "control"], "same date format"))
+                                    (["a", "b"], ["control", "control"], "date"), (["a", "b"], ["2002m1", "control"], "same date format"),
+                                    (["a/b", "c"], ["2002", "control"], "names have a slash: a/b"))
         @test gives_error(() -> init(silos, times), message)
     end
     @test gives_error(() -> init(["a", "b"], ["2002", "control"]; filename = "init.txt"), ".csv")
@@ -48,6 +49,22 @@ end
                                ((freq_multiplier = 10,), "only one period"), ((implementation = "int",), "'implementation' must be"),
                                ((weights = "standard",), "'weights' must be one of"), ((file = "nothing.csv",), "could not be found"))
         @test gives_error(() -> diff_df(; options...), message)
+    end
+end
+
+@testset "Files made by hand" begin
+    path = mktempdir()
+    file = joinpath(path, "init.csv")
+    table() = create_diff_df(file, "mm/dd/yyyy", "year"; filepath = path)
+    write(file, "silo_name,start_time,end_time,treatment_time,covariates\na,1/1/2010,12/31/2017,7/1/2013,\"age, educ\"\n",
+          "b,1/1/2010,12/31/2017,10/15/2014,\nc,1/1/2010,12/31/2017,control,\n")
+    diff_df = quiet(table)
+    @test diff_df.gvar[1] == "01/01/2014" && all(==("age;educ"), diff_df.covariates)
+    for (content, message) in ((b"silo_name;start_time\na;2000\n", "semicolons between the values"),
+                               (b"silo_name,start_time\nQu\xe9bec,2000\n", "not saved as UTF-8"),
+                               (b"Silo,Start\na,2000\n", "must have the columns"))
+        write(file, content)
+        @test gives_error(table, message)
     end
 end
 

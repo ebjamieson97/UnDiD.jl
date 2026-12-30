@@ -72,9 +72,13 @@ function check_init(init)
     any(is_control) || error("At least one treatment time must be \"control\".")
     all(is_control) && error("At least one treatment time must be a date instead of \"control\".")
 
-    # Dates in the same format have separators in the same places. Months such as 2000m1 can have one or two digits.
+    slashes = filter(contains(r"[/\\]"), init.silo_name)
+    isempty(slashes) || error("The following silo names have a slash: $(join(slashes, ", ")). The names are used as file names, so they " *
+                              "cannot contain / or \\.")
+
+    # Dates in the same format have the same separators. Days and months can have one or two digits, such as 1/1/2000.
     dates = [init.start_time[1]; init.end_time[1]; init.treatment_time[.!is_control]]
-    pattern(date) = replace(replace(date, r"^(\d{4}m)(\d)$"i => s"\g<1>0\2"), r"\d" => "0", r"[A-Za-z]" => "a")
+    pattern(date) = replace(replace(date, r"(?<!\d)\d{1,2}(?!\d)" => "0"), r"\d" => "0", r"[A-Za-z]" => "a")
     allequal(pattern.(dates)) || error("All dates must be written in the same date format.")
 end
 
@@ -94,7 +98,7 @@ Create the `empty_diff_df.csv`, which tells the silos what to compute. It is sen
 - `init_filepath`: the path of the `init.csv`.
 - `date_format`: the format of the dates in the `init.csv`, such as `"yyyy"`. [`undid_date_formats`](@ref) lists the formats.
 - `freq`: the length of a period: `"year"`, `"month"`, `"week"` or `"day"`.
-- `covariates`: the names of the covariates. Defaults to those in the `init.csv`.
+- `covariates`: the names of the covariates. Defaults to those in the column `covariates` of the `init.csv`, separated by semicolons.
 - `freq_multiplier`: the number of years, months, weeks or days in a period, if it is more than one. For example, `freq = "year"` with
   `freq_multiplier = 2` gives periods of two years.
 - `weights`: the weights that [`undid_stage_three`](@ref) uses by default. `"diff"` weights the control silos of each ATT(r,t) by their
@@ -148,7 +152,7 @@ function create_diff_df(init_filepath::AbstractString, date_format::AbstractStri
     g[is_treated] = match_treatment_times(init.treatment[is_treated], starts)
     warn_shared_period(init.silo_name, init.treatment, g)
 
-    covariates = isnothing(covariates) ? ("covariates" in names(init) ? init.covariates[1] : "") : join(as_vector(covariates), ";")
+    covariates = isnothing(covariates) ? ("covariates" in names(init) ? covariate_list(init.covariates[1]) : "") : join(as_vector(covariates), ";")
     periods = format_dates(starts, date_format)
     if length(unique(g[is_treated])) == 1
         # Under common adoption, every treated silo is treated in the same period
@@ -169,6 +173,12 @@ function create_diff_df(init_filepath::AbstractString, date_format::AbstractStri
     table.implementation .= implementation
     write_csv(table, path)
     return table
+end
+
+function covariate_list(text)
+
+    # The covariates in an init.csv, which can be separated by semicolons or by commas, as "a;b"
+    return join(filter(!isempty, strip.(split(text, occursin(";", text) ? ";" : ","))), ";")
 end
 
 function parse_implementation(implementation)
