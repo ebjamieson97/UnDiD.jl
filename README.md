@@ -1,5 +1,8 @@
 # Undid.jl
 
+[![CI](https://github.com/ebjamieson97/Undid.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ebjamieson97/Undid.jl/actions/workflows/CI.yml)
+[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://ebjamieson97.github.io/Undid.jl/dev/)
+
 Difference-in-differences with unpoolable data (UN-DID).
 
 **Undid.jl** estimates the average effect of treatment on the treated (ATT) when the data of the silos (for example, provinces or
@@ -11,7 +14,8 @@ It gives the same results as the R package [undidR](https://github.com/ebjamieso
 package [undid](https://github.com/ebjamieson97/undid) (version 3.0.0 or later). The CSV files are the same as well, so one silo can
 use Julia and another one R or Stata.
 
-Changes between versions are listed in the [changelog](CHANGELOG.md).
+See more detailed documentation on the [documentation page](https://ebjamieson97.github.io/Undid.jl/dev/). Changes between versions are
+listed in the [changelog](CHANGELOG.md).
 
 ## Installation
 

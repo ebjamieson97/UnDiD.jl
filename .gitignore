@@ -1,6 +1,9 @@
 .vscode/
 Manifest.toml
-docs/
+docs/build/
 things_to_do.txt
 /test/data/
 /test/test_create_init_csv.jl
+
+# The Changelog page of the docs: copied from CHANGELOG.md by docs/make.jl
+docs/src/changelog.md
