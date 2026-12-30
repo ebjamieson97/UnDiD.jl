@@ -1,15 +1,15 @@
 ###########################################################################################
-# UndidMakieExt.jl: drawing the plots of an UndidResult with Makie                        #
+# UnDiDMakieExt.jl: drawing the plots of an UnDiDResult with Makie                        #
 #                                                                                         #
 # This extension is loaded when Makie is (through a backend such as CairoMakie). What a   #
 # plot shows is decided in src/plots.jl (plot_layout); here it is only drawn.             #
 ###########################################################################################
 
-module UndidMakieExt
+module UnDiDMakieExt
 
 using Makie
-using Undid
-using Undid: PlotLayout, UndidResult, plot_layout
+using UnDiD
+using UnDiD: PlotLayout, UnDiDResult, plot_layout
 
 # Colours of the treated silos, in a fixed order (with more silos than colours, they are used again with another line style), of the control
 # silos and their average, of the event study, and of text, axes and grid. They are those of DiDInt.jl.
@@ -26,12 +26,12 @@ undid_theme() = Makie.Theme(fontsize = 13, Legend = (framevisible = false, label
             xticklabelcolor = TEXT_COLOR, yticklabelcolor = TEXT_COLOR, xticklabelsize = 12, yticklabelsize = 12, titlesize = 12))
 
 """
-    plot(result::UndidResult; plot_type = "conditional", treated_silos = nothing, controls = "average", weights = nothing,
+    plot(result::UnDiDResult; plot_type = "conditional", treated_silos = nothing, controls = "average", weights = nothing,
          event_window = nothing, ci = 0.95, groupmin = 3, size = nothing, title = nothing)
 
-Draw a plot of the silos' mean outcomes, as a Makie `Figure`. The arguments are described under [`UndidResult`](@ref).
+Draw a plot of the silos' mean outcomes, as a Makie `Figure`. The arguments are described under [`UnDiDResult`](@ref).
 """
-function Makie.plot(result::UndidResult; size::Union{Tuple{<:Real, <:Real}, Nothing} = nothing, options...)
+function Makie.plot(result::UnDiDResult; size::Union{Tuple{<:Real, <:Real}, Nothing} = nothing, options...)
     layout = plot_layout(result; options...)
     return Makie.with_theme(() -> draw_layout(layout, size), undid_theme())
 end

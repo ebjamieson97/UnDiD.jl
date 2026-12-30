@@ -1,8 +1,8 @@
 ###########################################################################################
-# plots.jl: the numbers behind the plots of an UndidResult                                #
+# plots.jl: the numbers behind the plots of an UnDiDResult                                #
 #                                                                                         #
 # plot_layout() decides what a plot shows. Drawing it needs Makie, and is done in         #
-# ext/UndidMakieExt.jl. The arguments are documented under UndidResult.                   #
+# ext/UnDiDMakieExt.jl. The arguments are documented under UnDiDResult.                   #
 ###########################################################################################
 
 # What a plot shows. `lines` has one row per point, with the panel, the name of the line it belongs to, what the line is (`role`:
@@ -22,7 +22,7 @@ end
 new_lines() = DataFrame(panel = Int[], line = String[], role = Symbol[], color = Int[], label = String[], x = Int[], y = Float64[],
                         lower = Float64[], upper = Float64[])
 
-function plot_layout(result::UndidResult; plot_type = "conditional", treated_silos = nothing, controls = "average", weights = nothing,
+function plot_layout(result::UnDiDResult; plot_type = "conditional", treated_silos = nothing, controls = "average", weights = nothing,
                      event_window = nothing, ci = 0.95, groupmin = 3, title = nothing)
 
     plot_type = check_option(plot_type, "plot_type", ("conditional", "conditional2", "event"))

@@ -17,7 +17,7 @@
                       only = nothing, omit = nothing, ri_kernel_cutoff = 99, implementation = nothing,
                       treated_policies = nothing, combine_policies = false, policy_weighting = "equal")
 
-Compute the average effect of treatment on the treated (ATT) from the CSV files of all silos. Returns an [`UndidResult`](@ref).
+Compute the average effect of treatment on the treated (ATT) from the CSV files of all silos. Returns an [`UnDiDResult`](@ref).
 
 # Arguments
 - `dir_path`: the folder with the `filled_diff_df_*.csv` and `trends_data_*.csv` files of all silos.
@@ -257,7 +257,7 @@ function check_trends(trends, covariates, folder)
 
     # Do the trends data have what the estimates need?
     if isnothing(trends) || !("lambda_covariates" in names(trends))
-        error("The trends data CSV files in $folder are missing or come from an earlier version of undidR, undid or Undid.jl. The silos need " *
+        error("The trends data CSV files in $folder are missing or come from an earlier version of undidR, undid or UnDiD.jl. The silos need " *
               "to run stage two with a current version.")
     end
     if covariates

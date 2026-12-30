@@ -1,5 +1,5 @@
 using Documenter
-using Undid
+using UnDiD
 
 # The Changelog page is the repository's CHANGELOG.md, copied into the docs at build time.
 # docs/src/changelog.md is generated here and is not part of the repository; its "edit"
@@ -8,14 +8,14 @@ changelog = read(joinpath(@__DIR__, "..", "CHANGELOG.md"), String)
 write(joinpath(@__DIR__, "src", "changelog.md"),
       """
       ```@meta
-      EditURL = "https://github.com/ebjamieson97/Undid.jl/blob/main/CHANGELOG.md"
+      EditURL = "https://github.com/ebjamieson97/UnDiD.jl/blob/main/CHANGELOG.md"
       ```
 
       """ * changelog)
 
 makedocs(
-    sitename = "Undid.jl",
-    modules = [Undid],
+    sitename = "UnDiD.jl",
+    modules = [UnDiD],
     format = Documenter.HTML(
         size_threshold      = 200_000_000,  # 200 MB
         size_threshold_warn = 100_000_000,
@@ -30,6 +30,6 @@ makedocs(
 )
 
 deploydocs(
-    repo = "github.com/ebjamieson97/Undid.jl.git",
+    repo = "github.com/ebjamieson97/UnDiD.jl.git",
     devbranch = "main"
 )

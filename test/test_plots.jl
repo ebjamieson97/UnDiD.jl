@@ -1,6 +1,6 @@
 import CairoMakie
 
-layout(result; options...) = Undid.plot_layout(result; options...)
+layout(result; options...) = UnDiD.plot_layout(result; options...)
 merit(folder = STAGGERED; options...) = quiet(() -> undid_stage_three(folder; nperm = 1, options...))
 
 @testset "Conditional" begin
@@ -17,7 +17,7 @@ end
     for notyet in (false, true), weights in ("both", "none")
         result = merit(; covariates = true, implementation = "region", notyet = notyet, weights = weights)
         for own in groupby(result.att_rt, :silo_name)
-            change = Undid.changes_since_treatment(result.trends, own.silo_name[1], notyet, weights == "both")
+            change = UnDiD.changes_since_treatment(result.trends, own.silo_name[1], notyet, weights == "both")
             g = parse(Int, own.g[1]) - 1988
             @test change.treated[g:end] - change.average[g:end] ≈ own.att atol = 1e-12
             @test change.treated[g - 1] == 0 && change.average[g - 1] == 0
@@ -29,10 +29,10 @@ end
 @testset "Event study" begin
     result = merit(; covariates = true)
     treated = unique(result.trends[result.trends.first_treated .> 0, [:silo_name]])
-    estimates = Undid.event_study(result.trends, treated, true, "hc1", (-2, 6), 0.95, 3)
+    estimates = UnDiD.event_study(result.trends, treated, true, "hc1", (-2, 6), 0.95, 3)
     @test estimates.time_since_treatment == -2:6
     rows = result.trends[isequal.(result.trends.time_since_treatment, 1), :]
-    att, se, _ = Undid.mean_estimate(rows.y, rows.n, "hc1")
+    att, se, _ = UnDiD.mean_estimate(rows.y, rows.n, "hc1")
     row = estimates[estimates.time_since_treatment .== 1, :]
     @test [row.y; row.se; row.ci_upper .- row.y] ≈ [att, se, 2.5705818356 * se]
     @test .!isnan.(estimates.ci_lower) == (estimates.n_silos .>= 3)

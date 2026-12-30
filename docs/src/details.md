@@ -1,6 +1,6 @@
 # Under the Hood
 
-The method is described in the [UN-DID paper](https://arxiv.org/abs/2403.15910). This page shows how **Undid.jl** implements it.
+The method is described in the [UN-DID paper](https://arxiv.org/abs/2403.15910). This page shows how **UnDiD.jl** implements it.
 
 ## Five Step Estimation Procedure
 
@@ -162,7 +162,7 @@ For example, with yearly periods from January 1 and a treatment on July 1, 2005,
 
 A year stands for January 1 of that year, and observations after the end time are not used. If the silos have daily dates, write the end time with a day, such as 2000-12-31.
 
-If two silos are treated at different times within one period, rule 2 uses the earlier of the two times. This can bias the estimates, so **Undid.jl** gives a warning. Use a shorter period length to avoid it.
+If two silos are treated at different times within one period, rule 2 uses the earlier of the two times. This can bias the estimates, so **UnDiD.jl** gives a warning. Use a shorter period length to avoid it.
 
 Silos that are treated at or before the start time are left out. Silos that are treated after the end time are used as controls. Both give a warning.
 
@@ -184,7 +184,7 @@ These regressions treat the estimates as independent, although $\widehat{\mathrm
 
 ### With a Single Control Silo
 
-If an $\widehat{\mathrm{ATT}}(r,t)$ has only one control silo, its regression fits perfectly and gives no standard error. With HC1 and `implementation = "blended"`, **Undid.jl** then uses the variances of the changes that the two silos estimated from their own data:
+If an $\widehat{\mathrm{ATT}}(r,t)$ has only one control silo, its regression fits perfectly and gives no standard error. With HC1 and `implementation = "blended"`, **UnDiD.jl** then uses the variances of the changes that the two silos estimated from their own data:
 
 ```math
 \widehat{\mathrm{se}} = \sqrt{\widehat{\mathrm{Var}}(\widehat{\Delta}_{r,t}) + \widehat{\mathrm{Var}}(\widehat{\Delta}_{c,t})}
@@ -224,7 +224,7 @@ Every silo needs observations in all the periods that are compared (under common
 
 ### Kernel-Smoothed P-Values
 
-With few assignments, the p-value above can only take a few values. If fewer than `ri_kernel_cutoff` assignments are used (99 by default), **Undid.jl** reports the kernel-smoothed p-value of [Racine and MacKinnon (2007)](https://doi.org/10.1016/j.csda.2006.11.013) instead:
+With few assignments, the p-value above can only take a few values. If fewer than `ri_kernel_cutoff` assignments are used (99 by default), **UnDiD.jl** reports the kernel-smoothed p-value of [Racine and MacKinnon (2007)](https://doi.org/10.1016/j.csda.2006.11.013) instead:
 
 ```math
 p_{RI} = 1 - \frac{1}{B} \sum_{b=1}^{B} \Phi\!\left(\frac{|ATT_{Actual}| - |ATT_{RI,b}|}{h}\right), \qquad h = 1.575\; \hat{\sigma}_{RI}\; B^{-4/9}

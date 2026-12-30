@@ -1,6 +1,6 @@
 # Examples
 
-This page shows how to use **Undid.jl** at each of its three stages, for both staggered and common adoption. The formulas are on the [Under the Hood](@ref) page.
+This page shows how to use **UnDiD.jl** at each of its three stages, for both staggered and common adoption. The formulas are on the [Under the Hood](@ref) page.
 
 The example data are individual-level survey data on college attendance (`coll`) in U.S. states from 1989 to 2000, some of which adopted a merit scholarship. Every state is a silo.
 
@@ -9,10 +9,10 @@ using CairoMakie
 ```
 
 ```@example undid
-using Undid, CSV, DataFrames
+using UnDiD, CSV, DataFrames
 
 # The folder with the example data of the package
-example_data = joinpath(pkgdir(Undid), "test", "merit")
+example_data = joinpath(pkgdir(UnDiD), "test", "merit")
 nothing # hide
 ```
 
@@ -20,7 +20,7 @@ nothing # hide
 
 When calling `create_init_csv()` silo names must be specified along with their corresponding treatment times. Consequently, the `silo_names` vector must be the same length as the `treatment_times` vector.
 
-All dates must be entered in the same date format. To see valid date formats within the **Undid.jl** package call `undid_date_formats()`.
+All dates must be entered in the same date format. To see valid date formats within the **UnDiD.jl** package call `undid_date_formats()`.
 
 Covariates may be specified when calling either `create_init_csv()` or `create_diff_df()` via the `covariates` argument.
 
@@ -109,7 +109,7 @@ first(stage2.trends_data, 4)
 
 ## 3. Stage Three: Analysis
 
-The third stage of **Undid.jl** produces the aggregate ATT estimate, its standard errors, and its p-values, as well as group level ATT estimates for staggered adoption.
+The third stage of **UnDiD.jl** produces the aggregate ATT estimate, its standard errors, and its p-values, as well as group level ATT estimates for staggered adoption.
 
 In the case of staggered adoption, the first step is ATT(r,t), the effect on treated silo r in period t. It is the change in the silo's outcome since the period before treatment, minus the average change of its control silos. The group level ATTs are averages of these. They can be grouped by treatment time (`agg = "cohort"`), by silo (`agg = "region"`), by treatment time and period (`agg = "simple"`), by time since treatment (`agg = "time"`), or by period (`agg = "calendar"`). `agg = "rgt"` shows each ATT(r,t). The aggregate ATT is the average of the group level ATTs.
 
@@ -117,7 +117,7 @@ If the silos adopted different policies, `agg = "policy"` computes one ATT per p
 
 In the case of common adoption only the aggregate ATT is computed. It is the coefficient on the treatment indicator in a regression of the time effects of every silo (from the trends data) on silo and time fixed effects, weighted by the number of observations of each silo and period.
 
-`undid_stage_three()` returns an [`UndidResult`](@ref), which prints a summary when displayed. Its tables are `agg` (the aggregate ATT), `sub` (the group level ATTs) and `att_rt` (the ATT(r,t)'s). `diff` and `trends` hold the contents of the CSV files. `coef()`, `stderror()` and `coefnames()` return the estimates as vectors, and `plot()` draws the plots. It needs a [Makie](https://docs.makie.org) backend, such as CairoMakie.
+`undid_stage_three()` returns an [`UnDiDResult`](@ref), which prints a summary when displayed. Its tables are `agg` (the aggregate ATT), `sub` (the group level ATTs) and `att_rt` (the ATT(r,t)'s). `diff` and `trends` hold the contents of the CSV files. `coef()`, `stderror()` and `coefnames()` return the estimates as vectors, and `plot()` draws the plots. It needs a [Makie](https://docs.makie.org) backend, such as CairoMakie.
 
 ### 3.1 Common Treatment Time (Stage Three)
 
@@ -179,12 +179,12 @@ nothing # hide
 
 ### 3.3 Same Results as DiDInt.jl
 
-If the data can be pooled, `didint()` from [DiDInt.jl](https://github.com/ebjamieson97/DiDInt.jl) can be used instead. With `implementation = "region"`, **Undid.jl** gives the same results as `didint()` with `ccc = "region"`, although no silo shares its data. This example repeats [the first example of DiDInt.jl](https://ebjamieson97.github.io/DiDInt.jl/stable/examples/#Running-didint%28%29), which uses all 51 silos.
+If the data can be pooled, `didint()` from [DiDInt.jl](https://github.com/ebjamieson97/DiDInt.jl) can be used instead. With `implementation = "region"`, **UnDiD.jl** gives the same results as `didint()` with `ccc = "region"`, although no silo shares its data. This example repeats [the first example of DiDInt.jl](https://ebjamieson97.github.io/DiDInt.jl/stable/examples/#Running-didint%28%29), which uses all 51 silos.
 
 Here, the silos compute both implementations (`implementation = "both"` in stage one), and `implementation` in stage three sets which one is used. Run it in a new folder, because stage three reads all files of the silos in the folder.
 
 ```julia
-using Undid, CSV, DataFrames, Downloads
+using UnDiD, CSV, DataFrames, Downloads
 
 url = "https://raw.githubusercontent.com/ebjamieson97/DiDInt.jl/main/test/data/merit.csv"
 merit = CSV.read(Downloads.download(url), DataFrame)

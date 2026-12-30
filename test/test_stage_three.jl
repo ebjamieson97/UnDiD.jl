@@ -97,20 +97,20 @@ end
     # All assignments are different, and none is the actual one
     g, policy = [2, 2, 3, 0, 0, 0], [1, 2, 1, 0, 0, 0]
     for nperm in (10^6, 60)
-        drawn_g, drawn_policy = with_logger(() -> Undid.label_assignments(g, policy, nperm, Xoshiro(1)), NullLogger())
+        drawn_g, drawn_policy = with_logger(() -> UnDiD.label_assignments(g, policy, nperm, Xoshiro(1)), NullLogger())
         pairs = [collect(zip(drawn_g[b, :], drawn_policy[b, :])) for b in axes(drawn_g, 1)]
         @test length(pairs) == min(nperm, 119) && allunique(pairs) && !(collect(zip(g, policy)) in pairs)
         @test all(pair -> sort(pair) == sort(collect(zip(g, policy))), pairs)
     end
     many = [fill(2, 40); fill(3, 40); fill(0, 40)]
-    drawn_g, _ = with_logger(() -> Undid.label_assignments(many, zeros(Int, 120), 5, Xoshiro(1)), NullLogger())
+    drawn_g, _ = with_logger(() -> UnDiD.label_assignments(many, zeros(Int, 120), 5, Xoshiro(1)), NullLogger())
     @test allunique(eachrow(drawn_g)) && all(row -> sort(row) == sort(many), eachrow(drawn_g))
 
     # The p-value of every aggregation is that of estimating each assignment on its own
     prepared_silos = unique(first_run.trends.silo_name)
     own = Dict(row.silo_name => row.treatment_time for row in eachrow(first_run.trends))
     placebos = Float64[]
-    drawn = with_logger(() -> Undid.label_assignments([own[name] == "control" ? 0 : parse(Int, own[name]) for name in prepared_silos],
+    drawn = with_logger(() -> UnDiD.label_assignments([own[name] == "control" ? 0 : parse(Int, own[name]) for name in prepared_silos],
                                                       [own[name] == "control" ? 0 : 1 for name in prepared_silos], 40, Xoshiro(7)), NullLogger())[1]
     for row in eachrow(drawn)
         folder = mktempdir()

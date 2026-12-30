@@ -1,7 +1,7 @@
 # Functions
 
 ```@docs
-Undid
+UnDiD
 ```
 
 ## Stage One: Initialize
@@ -32,17 +32,17 @@ undid_stage_three
 
 ## Results and Plots
 
-`undid_stage_three()` returns its results as an `UndidResult`, which prints a summary when displayed, stores the estimates as tables, and is
+`undid_stage_three()` returns its results as an `UnDiDResult`, which prints a summary when displayed, stores the estimates as tables, and is
 drawn with `plot` once a [Makie](https://docs.makie.org) backend such as CairoMakie is loaded.
 
 ```@docs
-UndidResult
+UnDiDResult
 ```
 
 The estimates, their standard errors and their labels can also be extracted as vectors:
 
 ```@docs
-coef(::UndidResult)
-stderror(::UndidResult)
-coefnames(::UndidResult)
+coef(::UnDiDResult)
+stderror(::UnDiDResult)
+coefnames(::UnDiDResult)
 ```

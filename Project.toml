@@ -1,4 +1,4 @@
-name = "Undid"
+name = "UnDiD"
 uuid = "b4918ae7-7c73-4176-80be-8405760cf2ee"
 authors = ["Eric Jamieson <ericbrucejamieson@gmail.com>"]
 version = "1.0.0"
@@ -19,7 +19,7 @@ StatsAPI = "82ae8749-77ed-4fe6-ae5f-f523153014b0"
 Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
 
 [extensions]
-UndidMakieExt = "Makie"
+UnDiDMakieExt = "Makie"
 
 [compat]
 CairoMakie = "0.15"

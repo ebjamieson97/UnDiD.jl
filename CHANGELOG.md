@@ -22,9 +22,10 @@ theirs. Code written for earlier versions has to be changed.
 
 ### Interface
 
+- The package is now called `UnDiD` instead of `Undid`: write `using UnDiD`.
 - `undid_stage_two()`: the date format is only needed if the dates are strings (`silo_date_format`), and covariates can be categorical
   (`factor`). The argument `renaming_dictionary` was removed: rename the columns instead.
-- `undid_stage_three()` returns an `UndidResult` with the tables `agg`, `sub` and `att_rt`. New arguments: `hc`, `only`, `omit`, `notyet`,
+- `undid_stage_three()` returns an `UnDiDResult` with the tables `agg`, `sub` and `att_rt`. New arguments: `hc`, `only`, `omit`, `notyet`,
   `implementation`, `treated_policies`, `combine_policies`, `policy_weighting` and `ri_kernel_cutoff`. The arguments `interpolation` and
   `save_diff_data` were removed, `use_pre_controls` is now `notyet`, and `weighting` is now `weights`.
 - New: `plot(result)` with a Makie backend, `coef()`, `stderror()`, `coefnames()` and `undid_date_formats()`.

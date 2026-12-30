@@ -1,7 +1,7 @@
 ###########################################################################################
 # results.jl: the object that undid_stage_three() returns                                 #
 #                                                                                         #
-#   Section 1: UndidResult                                                                #
+#   Section 1: UnDiDResult                                                                #
 #   Section 2: Building it                                                                #
 #   Section 3: Display                                                                    #
 #   Section 4: Accessors (coef, stderror, coefnames)                                      #
@@ -9,11 +9,11 @@
 
 
 ###########################################################################################
-# Section 1: UndidResult                                                                  #
+# Section 1: UnDiDResult                                                                  #
 ###########################################################################################
 
 """
-    UndidResult
+    UnDiDResult
 
 The results of [`undid_stage_three`](@ref). Displaying it prints a summary. Its fields are:
 
@@ -58,7 +58,7 @@ With covariates, the plots show the covariate-adjusted mean outcomes (`lambda_co
 `implementation = "region"`, or without covariates, the gap between them is ATT(r,t) in every treated period. Before treatment, the gap should
 be close to zero if the trends were parallel.
 """
-struct UndidResult
+struct UnDiDResult
     agg::DataFrame
     sub::DataFrame
     att_rt::DataFrame
@@ -106,7 +106,7 @@ function build_result(results, specs, prepared, diff_df, trends)
         end
         by_policy || select!(att_rt, Not(:policy))
     end
-    return UndidResult(agg, sub, att_rt, specs, diff_df, trends)
+    return UnDiDResult(agg, sub, att_rt, specs, diff_df, trends)
 end
 
 function group_label(key, agg, dates)
@@ -128,9 +128,9 @@ const HEADERS = Dict("att" => "ATT", "se" => "SE", "pval" => "p-value", "jknife_
 # Number of subaggregate ATTs printed in the summary; the rest are in `sub`
 const MAX_ROWS_SHOWN = 30
 
-Base.show(io::IO, result::UndidResult) = print(io, "UndidResult(", result.specs.adoption, " adoption, agg = \"", result.specs.agg, "\")")
+Base.show(io::IO, result::UnDiDResult) = print(io, "UnDiDResult(", result.specs.adoption, " adoption, agg = \"", result.specs.agg, "\")")
 
-function Base.show(io::IO, ::MIME"text/plain", result::UndidResult)
+function Base.show(io::IO, ::MIME"text/plain", result::UnDiDResult)
 
     # The settings, the aggregate results and the subaggregate results
     specs = result.specs
@@ -176,7 +176,7 @@ end
 # Section 4: Accessors (coef, stderror, coefnames)                                        #
 ###########################################################################################
 
-function estimates_table(result::UndidResult, level)
+function estimates_table(result::UnDiDResult, level)
 
     # The aggregate (:agg) or the subaggregate ATTs (:sub)
     level in (:agg, :sub) || error("'level' must be :agg or :sub.")
@@ -185,29 +185,29 @@ function estimates_table(result::UndidResult, level)
 end
 
 """
-    coef(result::UndidResult; level = :agg)
+    coef(result::UnDiDResult; level = :agg)
 
 The aggregate ATT (or the ATT of each policy) or, with `level = :sub`, the subaggregate ATTs, as a vector.
 """
-StatsAPI.coef(result::UndidResult; level::Symbol = :agg) = copy(estimates_table(result, level).att)
+StatsAPI.coef(result::UnDiDResult; level::Symbol = :agg) = copy(estimates_table(result, level).att)
 
 """
-    stderror(result::UndidResult; level = :agg, type = :hc)
+    stderror(result::UnDiDResult; level = :agg, type = :hc)
 
 The standard errors of `coef(result; level = level)`: heteroskedasticity-consistent (`type = :hc`) or jackknife (`type = :jackknife`).
 """
-function StatsAPI.stderror(result::UndidResult; level::Symbol = :agg, type::Symbol = :hc)
+function StatsAPI.stderror(result::UnDiDResult; level::Symbol = :agg, type::Symbol = :hc)
     type in (:hc, :jackknife) || error("'type' must be :hc or :jackknife.")
     table = estimates_table(result, level)
     return copy(type == :hc ? table.se : table.jknife_se)
 end
 
 """
-    coefnames(result::UndidResult; level = :agg)
+    coefnames(result::UnDiDResult; level = :agg)
 
 The labels of the estimates that `coef(result; level = level)` returns.
 """
-function StatsAPI.coefnames(result::UndidResult; level::Symbol = :agg)
+function StatsAPI.coefnames(result::UnDiDResult; level::Symbol = :agg)
     table = estimates_table(result, level)
     level == :sub && return isempty(result.sub) ? String[] : copy(table.group)
     return "policy" in names(table) ? copy(table.policy) : ["ATT"]

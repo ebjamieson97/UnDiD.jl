@@ -1,11 +1,11 @@
-# Undid.jl
+# UnDiD.jl
 
-[![CI](https://github.com/ebjamieson97/Undid.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ebjamieson97/Undid.jl/actions/workflows/CI.yml)
-[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://ebjamieson97.github.io/Undid.jl/dev/)
+[![CI](https://github.com/ebjamieson97/UnDiD.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ebjamieson97/UnDiD.jl/actions/workflows/CI.yml)
+[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://ebjamieson97.github.io/UnDiD.jl/dev/)
 
 Difference-in-differences with unpoolable data (UN-DID).
 
-**Undid.jl** estimates the average effect of treatment on the treated (ATT) when the data of the silos (for example, provinces or
+**UnDiD.jl** estimates the average effect of treatment on the treated (ATT) when the data of the silos (for example, provinces or
 hospitals) cannot be combined. Every silo computes summary statistics on its own data and only shares those, in CSV files. The
 package supports common and staggered adoption and covariates, and reports heteroskedasticity-robust and jackknife standard errors
 and randomization inference p-values. See [Karim, Webb, Austin & Strumpf (2026)](https://arxiv.org/abs/2403.15910).
@@ -14,14 +14,14 @@ It gives the same results as the R package [undidR](https://github.com/ebjamieso
 package [undid](https://github.com/ebjamieson97/undid) (version 3.0.0 or later). The CSV files are the same as well, so one silo can
 use Julia and another one R or Stata.
 
-See more detailed documentation on the [documentation page](https://ebjamieson97.github.io/Undid.jl/dev/). Changes between versions are
+See more detailed documentation on the [documentation page](https://ebjamieson97.github.io/UnDiD.jl/dev/). Changes between versions are
 listed in the [changelog](CHANGELOG.md).
 
 ## Installation
 
 ```
 using Pkg
-Pkg.add(url = "https://github.com/ebjamieson97/Undid.jl")
+Pkg.add(url = "https://github.com/ebjamieson97/UnDiD.jl")
 ```
 
 ## The three stages
@@ -41,7 +41,7 @@ is a silo.
 ### Stage one: create the file for the silos
 
 ```julia
-using Undid, CSV, DataFrames, Downloads
+using UnDiD, CSV, DataFrames, Downloads
 
 treated = Dict(71 => 1991, 58 => 1993, 64 => 1996, 59 => 1997, 85 => 1997, 57 => 1998, 72 => 1998, 61 => 1999, 34 => 2000, 88 => 2000)
 controls = [11, 12, 13, 14, 15, 16, 21, 22, 23, 31, 32, 33, 35]
@@ -152,7 +152,7 @@ stderror(result; type = :jackknife)
 ### Same results as DiDInt.jl
 
 If the data can be pooled, `didint()` from [DiDInt.jl](https://github.com/ebjamieson97/DiDInt.jl) can be used instead. With
-`implementation = "region"`, Undid.jl gives the same results as `didint()` with `ccc = "region"`, although no silo shares its data. This
+`implementation = "region"`, UnDiD.jl gives the same results as `didint()` with `ccc = "region"`, although no silo shares its data. This
 example repeats [the first example of DiDInt.jl](https://ebjamieson97.github.io/DiDInt.jl/stable/examples/#Running-didint()), which uses
 all 51 silos.
 
@@ -211,7 +211,7 @@ because the two packages draw different permutations.
 ## Plots
 
 `plot(result)` draws three kinds of plots with [Makie](https://docs.makie.org). It needs a Makie backend, such as CairoMakie. With
-covariates, the plots show covariate-adjusted outcomes. `?UndidResult` lists the arguments.
+covariates, the plots show covariate-adjusted outcomes. `?UnDiDResult` lists the arguments.
 
 **Parallel trends**: the mean outcome of every silo.
 

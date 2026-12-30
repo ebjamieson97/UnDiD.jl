@@ -83,9 +83,9 @@ end
     formats = undid_date_formats()
     @test formats.example[formats.date_format .== "yyyy-mm-dd"] == ["1990-08-25"]
     for (date_format, example) in eachrow(formats)
-        date = Undid.parse_date(example, date_format)
+        date = UnDiD.parse_date(example, date_format)
         @test date == Date(1990, occursin("m", date_format) ? 8 : 1, occursin("dd", date_format) ? 25 : 1)
-        @test Undid.format_date(date, date_format) == example
+        @test UnDiD.format_date(date, date_format) == example
     end
     for (date_format, start, stop, treatment) in (("yyyy/mm/dd", "2000/01/01", "2003/12/31", "2002/01/01"), ("ddmonyyyy", "01jan2000", "31dec2003", "01jan2002"),
                                                   ("yyyym00", "2000m1", "2003m12", "2002m1"), ("mm/dd/yyyy", "01/01/2000", "12/31/2003", "01/01/2002"))
@@ -96,14 +96,14 @@ end
 end
 
 @testset "Periods" begin
-    periods(args...) = Undid.analysis_periods(args...)
+    periods(args...) = UnDiD.analysis_periods(args...)
     @test periods(Date(2000, 1, 31), Date(2000, 4, 30), "1 month", [Date(2000, 2, 29)]) == [Date(2000, 1, 31), Date(2000, 2, 29), Date(2000, 3, 31), Date(2000, 4, 30)]
     @test periods(Date(2000, 1, 31), Date(2000, 4, 30), "1 month", [Date(2000, 2, 28)])[2:3] == [Date(2000, 2, 29), Date(2000, 3, 31)]
     # A treatment time after the start of the last period adds one more period
     starts = periods(Date(2000), Date(2002, 12, 31), "1 year", [Date(2002, 7, 1)])
-    @test starts == Date.(2000:2003) && Undid.match_treatment_times([Date(2002, 7, 1)], starts) == [4]
+    @test starts == Date.(2000:2003) && UnDiD.match_treatment_times([Date(2002, 7, 1)], starts) == [4]
     dates = [Date(1999, 12, 31), Date(2000), Date(2002, 6, 30), Date(2002, 7, 1), Date(2003)]
-    @test Undid.match_dates(dates, starts, Date(2002, 12, 31), [Date(2002, 7, 1)]) == [0, 1, 3, 4, 0]
+    @test UnDiD.match_dates(dates, starts, Date(2002, 12, 31), [Date(2002, 7, 1)]) == [0, 1, 3, 4, 0]
 end
 
 @testset "Files go to a temporary folder by default" begin

@@ -7,7 +7,7 @@ using Logging
 using Random
 using Statistics
 using Test
-using Undid
+using UnDiD
 
 const STAGGERED = joinpath(@__DIR__, "merit", "staggered")
 const COMMON = joinpath(@__DIR__, "merit", "common")

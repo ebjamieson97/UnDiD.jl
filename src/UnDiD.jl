@@ -10,7 +10,7 @@ The silos' data stay where they are: every silo only shares summary statistics i
 The estimator is that of Karim, Webb, Austin & Strumpf (2026), "Difference-in-Differences with Unpoolable Data",
 https://arxiv.org/abs/2403.15910.
 """
-module Undid
+module UnDiD
 
 using DataAPI
 using DataFrames
@@ -39,6 +39,6 @@ include("results.jl")
 include("plots.jl")
 
 export create_init_csv, create_diff_df, undid_stage_two, undid_stage_three, undid_date_formats
-export UndidResult, coef, coefnames, stderror
+export UnDiDResult, coef, coefnames, stderror
 
 end

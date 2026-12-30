@@ -5,7 +5,7 @@ const CASES, CALLS, MESSAGES, RESULTS = (read_text(joinpath(REFERENCE, "$name.cs
 
 # The random numbers of undidR for the choice of a treated silo's stand-in, if there are any
 const UNIFORMS = Ref{Vector{Float64}}(Float64[])
-@eval Undid uniforms(rng, rows, columns) = isempty($UNIFORMS[]) ? rand(rng, rows, columns) : reshape($UNIFORMS[][1:rows * columns], rows, columns)
+@eval UnDiD uniforms(rng, rows, columns) = isempty($UNIFORMS[]) ? rand(rng, rows, columns) : reshape($UNIFORMS[][1:rows * columns], rows, columns)
 
 or_nothing(text) = isempty(text) ? nothing : text
 as_number(text) = text in ("", "NA", "NaN", "missing") ? NaN : tryparse(Float64, text)
