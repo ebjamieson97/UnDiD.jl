@@ -82,7 +82,30 @@ result = undid_stage_three("."; covariates = true, seed = 1234)
 ```
 
 ```text
-OUTPUT1
+UNDID results
+  Adoption:        staggered
+  Aggregation:     cohort
+  Weights:         both
+  Covariates:      asian, black, male
+  Implementation:  blended
+  Controls:        never-treated silos
+  Periods:         1 year, from 1989 to 2000
+  Standard errors: HC1
+  Permutations:    999 (seed 1234)
+
+                    ATT        SE   p-value  Jackknife SE  Jackknife p-value  RI p-value
+----------------------------------------------------------------------------------------
+Aggregate ATT    0.0448    0.0156    0.0283        0.0201             0.0363      0.0710
+
+Treatment Time       ATT        SE   p-value  Jackknife SE  Jackknife p-value  RI p-value    Weight
+---------------------------------------------------------------------------------------------------
+1991              0.0220    0.0241    0.3846                                       0.6210    0.2018
+1993              0.0317    0.0119    0.0321                                       0.6020    0.1915
+1996              0.0222    0.0296    0.4937                                       0.7340    0.0757
+1997              0.0855    0.0296    0.0235        0.0452             0.0719      0.1580    0.3211
+1998              0.0219    0.0441    0.6404        0.0916             0.8134      0.7330    0.1086
+1999              0.0278    0.0267    0.4867                                       0.8500    0.0355
+2000              0.0278    0.0277    0.4985        0.0819             0.7373      0.7560    0.0658
 ```
 
 ATT(r,t) is the effect of treatment on silo r in period t: the silo's change since the period before treatment, minus the average
@@ -145,7 +168,30 @@ result = undid_stage_three("."; covariates = true, implementation = "region", np
 ```
 
 ```text
-OUTPUT2
+UNDID results
+  Adoption:        staggered
+  Aggregation:     cohort
+  Weights:         both
+  Covariates:      male, asian, black
+  Implementation:  region
+  Controls:        never-treated silos
+  Periods:         1 year, from 1989 to 2000
+  Standard errors: HC1
+  Permutations:    399 (seed 1234)
+
+                    ATT        SE   p-value  Jackknife SE  Jackknife p-value  RI p-value
+----------------------------------------------------------------------------------------
+Aggregate ATT    0.0462    0.0077    0.0010        0.0124             0.0005      0.1225
+
+Treatment Time       ATT        SE   p-value  Jackknife SE  Jackknife p-value  RI p-value    Weight
+---------------------------------------------------------------------------------------------------
+1991              0.0553    0.0222    0.0343                                       0.4400    0.2018
+1993              0.0504    0.0162    0.0169                                       0.5300    0.1915
+1996              0.0424    0.0256    0.1725                                       0.5750    0.0757
+1997              0.0607    0.0236    0.0370        0.0329             0.0708      0.2675    0.3211
+1998              0.0398    0.0407    0.3725        0.0813             0.6266      0.5400    0.1086
+1999              0.0017    0.0035    0.7073                                       0.9875    0.0355
+2000             -0.0253    0.0333    0.5862        0.0971             0.7953      0.7525    0.0658
 ```
 
 The estimates and standard errors are those in the DiDInt.jl example, also for each treatment time. The RI p-values differ a little,

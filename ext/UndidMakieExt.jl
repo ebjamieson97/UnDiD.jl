@@ -56,7 +56,7 @@ function draw_layout(layout::PlotLayout, size)
     width = isnothing(size) ? max(800, 290 * ncols) : size[1]
     legend_columns = clamp(floor(Int, (width - 60) / (50 + 7 * maximum(length, labels))), 1, length(labels))
     legend_rows = cld(length(labels), legend_columns)
-    size = something(size, (width, (n_panels == 1 ? 420 : 100 + 220 * nrows) + 20 * legend_rows))
+    size = something(size, (width, max(420, 100 + 220 * nrows) + 20 * legend_rows))
 
     figure = Makie.Figure(; size = size)
     Makie.Label(figure[1, 2], layout.title; font = :bold, tellwidth = false,
