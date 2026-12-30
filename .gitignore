@@ -1,5 +1,6 @@
 .vscode/
 Manifest.toml
 docs/
-test/
 things_to_do.txt
+/test/data/
+/test/test_create_init_csv.jl
